@@ -8,4 +8,5 @@
 !tests/**
 !pytest.ini
 !camera_probe.py
+!app.py
 **/__pycache__

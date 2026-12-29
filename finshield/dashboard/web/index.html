@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="style.css">
+<title>FinShield AI</title>
+</head>
+<body>
+<div id="root">
+<header><div class="wrap bar">
+  <div class="brand"><svg viewBox="0 0 32 36" aria-hidden="true"><path fill="#68e8c2" d="M16 0L31 6V17Q30 29 16 36Q2 29 1 17V6Z"/><path d="M9 11H23M9 17H18M9 23H13" stroke="#112632" stroke-width="3.5"/></svg>FinShield <span>AI</span></div>
+  <nav><button id="monitorTab" aria-pressed="true"><i data-icon="monitor"></i>Monitor</button><button id="txTab" aria-pressed="false"><i data-icon="activity"></i>Transactions</button></nav>
+  <span class="mode"><b></b>Synthetic demo</span>
+</div></header>
+<main class="wrap">
+<section id="monitor">
+  <div class="row heading">
+    <h1>Counter monitor</h1>
+    <div class="modes" aria-label="Media source">
+      <button data-mode="demo" aria-pressed="true"><i data-icon="image"></i>Demo files</button>
+      <button data-mode="upload" aria-pressed="false"><i data-icon="upload"></i>Upload</button>
+      <button data-mode="camera" aria-pressed="false"><i data-icon="camera"></i>Live camera</button>
+    </div>
+  </div>
+  <div id="error" role="alert" hidden></div>
+  <div class="columns">
+    <section class="card feed">
+      <div class="row tools">
+        <select id="sample" aria-label="Demo file"></select>
+        <button id="choose" hidden><i data-icon="upload"></i>Choose file</button>
+        <input id="file" type="file" accept=".jpg,.jpeg,.png,.avi,.mov,.mp4" hidden>
+        <button id="start" class="primary" disabled hidden><i data-icon="camera"></i>Start camera</button>
+        <button id="stop" hidden>Stop and clear</button>
+        <label class="layer"><i data-icon="layers"></i><select id="view" aria-label="Analysis layer"></select></label>
+      </div>
+      <div class="stage">
+        <img id="preview" alt="Processed counter frame" hidden>
+        <div id="empty">Loading counter…</div>
+        <video muted playsinline hidden></video>
+        <canvas hidden></canvas>
+      </div>
+      <div class="row playback" hidden id="clip">
+        <button id="play">Play clip</button><button id="step">Next frame</button>
+        <small id="clipState"></small>
+      </div>
+      <div class="row meta">
+        <span id="objects"></span>
+        <span id="stamp"></span>
+      </div>
+      <small id="note" hidden></small>
+    </section>
+    <section class="card checks">
+      <h2><i data-icon="shield"></i>Payment verification</h2>
+      <div class="fields">
+        <label>Checkout<select id="checkout"></select></label>
+        <label>QR target<select id="target"><option value="printed">Printed sign</option><option value="checkout">Checkout QR</option></select></label>
+      </div>
+      <small id="expected"></small>
+      <div class="check">
+        <div class="row"><h3><i data-icon="qr"></i>Automatic QR check</h3><span id="qrStatus" class="badge"></span></div>
+        <div id="qr"></div>
+      </div>
+      <div class="check">
+        <div class="row"><h3><i data-icon="receipt"></i>Confirmation</h3><span id="receiptStatus" class="badge"></span></div>
+        <div aria-live="polite" id="receipt"></div>
+        <button id="read" class="primary" disabled><i data-icon="scan"></i><span>Read confirmation</span></button>
+        <details id="details" hidden><summary>Captured evidence &amp; OCR text</summary>
+          <img id="thumb" alt="Frame used for the latest read"><pre id="ocr"></pre>
+        </details>
+      </div>
+    </section>
+  </div>
+  <aside class="notice"><i data-icon="lock"></i>Use synthetic payments and authorized object-only scenes. Clear the session when finished.
+    <button id="clear">Clear session</button></aside>
+</section>
+<section id="transactions">
+  <div class="row heading" hidden id="txHeading"><h1>Transactions</h1><select aria-label="Replay session" id="session"></select></div>
+  <div class="card events">
+    <div class="row"><h2><i data-icon="activity"></i><span id="eventTitle">Transaction alerts</span></h2>
+      <button id="openAll">View all transactions <i data-icon="arrow"></i></button>
+      <label id="filter" hidden><input type="checkbox" id="flagOnly"> Alerts only</label></div>
+    <p id="txInfo"></p>
+    <div id="rows"></div>
+  </div>
+</section>
+<footer>FinShield AI &nbsp; / &nbsp; For simulation only. Alerts indicate potential issues and require review.</footer>
+</main>
+</div>
+<script src="app.js"></script>
+</body></html>

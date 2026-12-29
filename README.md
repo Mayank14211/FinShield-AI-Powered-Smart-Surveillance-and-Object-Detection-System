@@ -1,8 +1,23 @@
 # FinShield AI
 
-FinShield AI is a computer vision and machine learning demonstration for a controlled retail payment counter. The planned dashboard correlates simulated payment screens, nonpayable QR codes and a synthetic merchant ledger to explain potential discrepancies and unusual transactions.
+FinShield AI is a computer vision and machine learning demonstration for a controlled retail payment counter. The Streamlit dashboard checks simulated confirmations and nonpayable QR codes against a synthetic merchant ledger. A separate transaction view compares Isolation Forest and statistical alerts. Every alert is a potential indicator for review.
 
-**Milestones 1–4 passed.** The Python engine processes still images, recorded video and browser frames. The payment worker checks demo QR codes and confirmations against a synthetic ledger. The anomaly detectors score sale amounts and payment frequency. The Streamlit entry point currently runs the camera feasibility probe. [Results and limitations](docs/PROGRESS.md)
+## Run the dashboard
+
+Install Docker Desktop with Linux containers or Docker Engine with Compose. Run from the repository root and open [FinShield on localhost](http://127.0.0.1:8501). The Compose project name retains the original local installation.
+
+```sh
+docker compose -p finshield-m1 up --build -d --wait
+```
+
+![Counter monitor with a synthetic confirmation, inert QR and separate transaction alerts](docs/evidence/m5-dashboard.png)
+
+1. **Demo files** starts with a simulated INR 500 payment. Check the automatic QR result, click **Read confirmation** and inspect the captured evidence. Try **C3** for a delayed match, **C6** for an ambiguous reference, or the substituted sign to inspect a discrepancy.
+2. **Upload** accepts a synthetic PNG, JPEG, AVI, MOV or MP4 up to 16 MiB. Choose the expected checkout and QR type. For a clip, play, pause or step to a specific frame. Use the layer selector for motion, segmentation, HOG, ORB or other vision outputs. The **Clock and sign** example demonstrates tracked objects.
+3. **Live camera** is for authorized object-only scenes. Keep people, personal information and real payment codes out of view. Confirm permission and select **Start camera**. Show a printed or checkout-specific demo QR. For OCR, show a simulated receipt and select **Read confirmation**. Try a clearer frame if needed. **Stop and clear** releases the camera and clears the evidence.
+4. **Transactions** lets you filter the four held-out synthetic sessions and expand detector evidence. These payments are independent of the camera and uploaded receipts.
+
+Use **Clear session** after a demonstration. Stop the service with `docker compose -p finshield-m1 down`. See [results and limitations](docs/PROGRESS.md#milestone-5--passed) and [data handling](docs/ARCHITECTURE.md#data-handling).
 
 ![Vision engine outputs on controlled synthetic targets](docs/evidence/m2-views.png)
 
@@ -56,21 +71,6 @@ with VisionSession() as session:
     print([(item.label, item.track_id) for item in result.objects])
 ```
 
-## Run the foundation
-
-Install Docker Desktop with Linux containers (or Docker Engine and Compose on Linux). From this directory run:
-
-```sh
-docker compose -p finshield-m1 up --build -d --wait
-docker compose -p finshield-m1 exec -T probe python -m pytest -q -p no:cacheprovider
-```
-
-Open [the loopback camera probe](http://127.0.0.1:8501). Point the camera at a nonpersonal object, such as a blank card or cup. Confirm the scene in the page, choose **Start camera**, and grant camera access in the browser. Look for the object's grayscale image and an increasing processed-frame count, move the object to verify that the view updates, then select **Stop and clear**. Both previews should clear and the device should stop. This test requires the local presenter's camera and browser permission.
-
-```sh
-docker compose -p finshield-m1 down
-```
-
 ## Generate the demonstration data
 
 For the native workflow, use Python 3.11 in a virtual environment in VS Code or a terminal:
@@ -87,7 +87,15 @@ Choose a fresh destination on repeat runs. A labeled clip, inert QR images, rece
 
 ## Verify browser transport without a physical camera
 
-With the probe running on port 8501 and Google Chrome installed, run `uv run --script tools/browser_acceptance.py`. The test launches a fresh browser context using Chromium's synthetic device, waits for processed images, and verifies stop and clear. The optional `--report` argument writes timings and status. The physical trial is a separate acceptance check.
+With the dashboard on port 8501, Chrome and uv installed, use the generated `demo-data` directory above. Alternatively, generate it once from Docker in a clean checkout.
+
+```sh
+docker compose -p finshield-m1 exec -T probe python -m finshield.fixtures /tmp/demo-data
+docker compose -p finshield-m1 cp probe:/tmp/demo-data ./demo-data
+uv run --locked --script tools/browser_acceptance.py --report build/browser.json
+```
+
+Playwright exercises uploads, camera permission recovery, a simulated live checkout, ledger updates, session isolation and cleanup. Chrome uses a synthetic device and generated canvas frames. To reproduce the standalone grayscale feasibility probe separately, stop the dashboard and run `streamlit run camera_probe.py` in the native environment.
 
 ## Project documents
 
@@ -96,4 +104,4 @@ With the probe running on port 8501 and Google Chrome installed, run `uv run --s
 - [Progress, measurements and open issues](docs/PROGRESS.md)
 - [Development protocol](AGENTS.md)
 
-Test only with synthetic records and authorized staged objects. The final dashboard, trained models, research notebooks and portfolio media belong to later gates.
+Test only with synthetic records and authorized staged objects. The physical workload comparison, research notebooks and release media belong to later gates.

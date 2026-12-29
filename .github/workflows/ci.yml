@@ -14,12 +14,14 @@ jobs:
         run: docker compose run --rm --no-deps probe tesseract --version
       - name: Run milestone acceptance tests
         run: docker compose run --rm --no-deps probe python -m pytest -q -p no:cacheprovider
-      - name: Start local probe
+      - name: Start local dashboard
         run: docker compose up -d --wait --wait-timeout 90
       - name: Exercise browser capture using a synthetic device
         run: |
           python -m pip install uv==0.11.7
-          uv run --script tools/browser_acceptance.py
-      - name: Stop probe
+          docker compose exec -T probe python -m finshield.fixtures /tmp/demo-data
+          docker compose cp probe:/tmp/demo-data ./demo-data
+          uv run --locked --script tools/browser_acceptance.py
+      - name: Stop dashboard
         if: always()
         run: docker compose down

@@ -1,0 +1,19 @@
+{
+  "camera": "Chrome fake device and synthetic canvas",
+  "printed_qr": "Matched",
+  "delayed": "Awaiting ledger -> Matched",
+  "captured": "Frame 4 \u00b7 5.29 s \u00b7 Ledger L3",
+  "while_waiting": "Frame 7 \u00b7 8.12 s",
+  "at_match": "Frame 13 \u00b7 14.59 s",
+  "stopped_and_cleared": true,
+  "permission_denial_recovered": true,
+  "browser": "159.0.8154.113",
+  "server": "Docker loopback",
+  "isolation": true,
+  "upload": "Invalid PNG recovered, C1 matched, QR conflict, AVI playback",
+  "transactions": "S11 alert evidence",
+  "widths": [
+    1366,
+    390
+  ]
+}

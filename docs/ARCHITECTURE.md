@@ -26,7 +26,7 @@ The still decoder, local video iterator and browser JPEG adapter all produce a `
 | Temporal state | Greedy same-class overlap matching assigns one ID per detection and tolerates two missed frames. A new source, a rewind or a resolution change resets tracking and motion history. Optional MOG2 and Farnebäck flow begin with an empty motion frame. |
 | On-demand text | A single worker takes a private copy of the selected image and runs Tesseract over pipes with a ten-second timeout. Callers poll the returned future. The result carries the capture identity, raw text and fields parsed from the simulated templates. Missing or conflicting fields stay empty. Closing cancels queued work. An active process can finish within the timeout. |
 
-The probe uses the shared camera decoder for its grayscale response. The full engine is exercised by the acceptance suite and inspection tool. Future UI callers must discard results for superseded requests and release completed futures after review.
+The standalone probe uses the shared camera decoder for its grayscale response. The dashboard uses the same decoder to construct full vision frames. For the staged side-by-side sign and receipt, OCR first looks for a large bright rectangle separated from the detected QR on a dark background. If the heuristic finds no panel it reads the entire frame. Other lighting and layouts may require a closer capture.
 
 ## Payment verification implemented
 
@@ -67,7 +67,7 @@ The simulation provides `transactions.csv` as a separate chronological stream. T
 
 The evaluator scores the same held-out rows with both methods before consulting their labels. It counts every flagged ordinary payment as a false alert. It groups consecutive burst labels within each session into episodes and records the first flagged event per episode. A missed episode has a null delay and contributes to the miss count. The report includes all labeled anomalies and every false alert with its event ID, inputs, score and flags.
 
-## Planned dashboard connections
+## Integrated Streamlit dashboard
 
 ```mermaid
 flowchart TD
@@ -83,10 +83,16 @@ flowchart TD
   Model --> Display
 ```
 
-The scripted counter supplies the expected checkout independently of values read from its QR. Queue results carry the session, checkout and source frame identity to prevent stale results from replacing newer evidence. A delayed ledger row can resolve a pending checkout. An unreadable or ambiguous reference requires a clearer capture or review.
+`app.py` serves a bundled, same-origin Streamlit component. A shared resource holds generated examples, read-only ledger inputs and model results for the four evaluation sessions. Each browser session owns a separate `Monitor`, vision engine and payment worker. The transaction view compares both detectors on the same chronological records. These records are independent of the order selected in the monitor.
+
+The component sends one request at a time, prioritizing controls over subsequent captures. The server accepts the displayed frame or its immediate predecessor to account for one in-flight frame. Evidence includes the zero-based index and source-relative seconds. Switching layers redraws the current analysis without advancing tracking. HOG uses a descriptor grid, with track IDs in the footer. Clip playback processes frames in order at the available analysis rate. Its timestamps use the source FPS.
+
+The operator selects the expected checkout and QR type independently of the observed pixels. Automatic QR sampling uses a minimum 0.45 s interval in source time. A manual read freezes one frame for background OCR. Once text is available, the selected checkout's replay starts at its scripted observation time and advances with monotonic elapsed time. The app polls pending results even for a still or paused clip. A delayed row can resolve the captured confirmation while newer frames arrive. Review results stay visible until recapture, reconfiguration or clearing. Each source change discards queued browser requests and ignores replies from earlier sources. Changing the checkout or QR type resets verification.
 
 ## Data handling
 
-The foundation has no upload, credential, analytics, or recording endpoint. The Docker service binds to loopback, runs as an unprivileged user with a read-only root filesystem, and uses temporary memory-backed directories. The browser requests video only. Keep any people, personal documents, real QR codes, banking interfaces and identifying information outside the scene.
+The Docker service binds to loopback, runs as an unprivileged user with a read-only root filesystem, and uses temporary memory-backed directories. Use trusted synthetic media only. There is no bank connection, credential form or recording feature. The camera requires an authorization checkbox and Start. It requests video only. Keep people, personal documents, real QR codes, banking interfaces and identifying information outside the scene.
 
-Frames, encoded packets and previews exist only in process/browser memory. Stop clears application references. The disconnected-session retention setting is 10 seconds; reclamation timing depends on Streamlit and the runtime. Process or container shutdown releases session memory. Logs carry errors without frame data, OCR text or payment details. Fixtures and numerical reports are synthetic persistent project outputs. Release media must come from staged examples. Never mount footage or real financial records into this probe.
+Uploads are limited to 16 MiB. Still images and camera frames stay in process/browser memory. A clip uses a generated temporary path for OpenCV decoding, in tmpfs under Docker. End of clip, replacement or clear closes the decoder and removes the file. A paused clip stays available until that session ends or the operator clears it. A native run may use disk for temporary clips.
+
+Stop releases browser tracks, clears previews, and sends a session clear. Leaving the camera, hiding the page or waiting 15 seconds for an unanswered camera request also stops capture. The server drops frame, OCR, verification and tracking references on clear. Running workers may finish after cancellation. Session finalizers close workers on reclamation. Streamlit's disconnected-session retention setting is 10 seconds. Reclamation timing depends on the framework and runtime. Shutdown releases process memory and container tmpfs. Application logs omit frames, OCR text and payment details. Persistent examples and test reports contain only generated material.

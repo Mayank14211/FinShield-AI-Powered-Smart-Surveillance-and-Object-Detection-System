@@ -77,4 +77,22 @@ Both detectors trained on 360 ordinary payments from eight sessions. Four separa
 
 **Missed cases.** The forest missed the first payment of S09 and S11 bursts. The baseline triggered on the fourth payment in a rolling window, so it missed one or two early events per burst. Its other trigger was an amount above 77,512.5 minor units. The forest score cutoff was 0.58595121 rounded to eight decimals.
 
-**Limits.** Four scripted bursts share the same timing pattern. The methods use different cutoff policies and the false alert rates differ. These findings describe this simulation at those settings. First-alert delays measure event time. Hardware latency and the integrated Streamlit workflow belong to later milestones.
+**Limits.** Four scripted bursts share the same timing pattern. The methods use different cutoff policies and the false alert rates differ. These findings describe this simulation at those settings. First-alert delays measure event time. Hardware latency belongs to Milestone 6.
+
+## Milestone 5 — passed
+
+This checkpoint integrates the engines from `6254ddd` in the local Streamlit dashboard. The final locked Linux Docker run on the Windows laptop passed **75 tests in 27.25 seconds** with no skips. The payment replay also exited successfully. [Chrome acceptance report](evidence/m5-browser.json) · [Synthetic dashboard screenshot](evidence/m5-dashboard.png)
+
+| Check | Observed result |
+| --- | --- |
+| Shared pipeline | All 11 layer choices rendered while retaining detection identities. A combined checkout upload matched both the printed QR and all four OCR fields. The receipt crop resolved interference from the adjacent QR sign. |
+| Background processing | With OCR and verification deliberately held open in turn, subsequent camera frames retained the same tracked objects. The result identified the original frame at 1.2 seconds. Clearing during an active read discarded its late result. |
+| Upload workflow | Chrome recovered from an invalid PNG and matched C1. A checkout QR with a conflicting amount raised a potential discrepancy. The AVI advanced one frame and then played. The Docker test verified temporary clip removal on clear. |
+| Camera workflow | Chrome 159.0.8154.113 recovered from simulated permission denial and returned successive 640-pixel-wide previews with its fake device. A generated canvas stream then matched the printed sign and presented the C3 receipt for manual OCR. |
+| Delayed confirmation | The captured evidence was frame 4 at 5.29 s. The preview advanced from frame 7 while awaiting the ledger to frame 13 when matched with L3. Times in the report refer to source frames. |
+| Isolation and cleanup | A separate browser context started with no confirmation while the first retained its match. Stop ended the synthetic video track, cleared the preview, thumbnail and OCR text, and required renewed consent. Desktop and narrow layouts were inspected at 1366 and 390 px. |
+| Transaction evidence | The dashboard catalog contained all 180 held-out payments, 31 forest flags and 21 statistical flags. Chrome filtered S11 and opened detector evidence. These sessions are independent of the payment verification stream. |
+
+The first source-switch test found that a pending QR selection could be dropped when moving from an uploaded clip to the camera. The component now resends the selected settings after a clear. The final run passed that transition. CI generates fresh synthetic upload fixtures in Docker and exercises the same browser script.
+
+**Limits.** These tests used generated imagery and simulated camera sources. The physical Milestone 1 trial covered the grayscale probe only. Processing speed depends on the hardware and browser round trip. The integrated physical trial, latency study and target selection remain open for Milestone 6. The dashboard retains only current session evidence and makes no fraud determination.

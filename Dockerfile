@@ -9,8 +9,8 @@ RUN chmod 0755 /app/build && chmod 0444 /app/build/yolov5n.onnx
 COPY --chown=finshield:finshield finshield ./finshield
 COPY --chown=finshield:finshield .streamlit ./.streamlit
 COPY --chown=finshield:finshield tests ./tests
-COPY --chown=finshield:finshield pytest.ini camera_probe.py ./
+COPY --chown=finshield:finshield pytest.ini camera_probe.py app.py ./
 USER finshield
 EXPOSE 8501
 HEALTHCHECK --interval=10s --timeout=3s CMD python -c "from urllib.request import urlopen; urlopen('http://localhost:8501/_stcore/health',timeout=2).read()"
-CMD ["streamlit", "run", "camera_probe.py", "--server.address=0.0.0.0"]
+CMD ["streamlit", "run", "app.py", "--server.address=0.0.0.0"]

@@ -81,6 +81,11 @@ class VisionSession:
     def request_ocr(self, frame: Frame) -> Future[Reading]:
         return self._ocr.submit(frame)
 
+    def discard_ocr(self) -> None:
+        """Detach a previous selection without waiting on its subprocess."""
+        self._ocr.close()
+        self._ocr = OcrWorker()
+
     def close(self) -> None:
         self._closed = True
         self._ocr.close()

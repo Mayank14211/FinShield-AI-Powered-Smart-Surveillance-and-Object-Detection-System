@@ -2,7 +2,7 @@
 
 Each gate requires recorded evidence in [Progress](PROGRESS.md). An unsuccessful check keeps the milestone open.
 
-Milestones 1–4 have passed. Docker ran all four suites. The anomaly comparison records payment and episode outcomes on four held-out sessions. Milestone 5 connects these engines to the Streamlit dashboard.
+Milestones 1–5 have passed. The integrated dashboard passed the Docker suite and synthetic Chrome checkout tests for both uploads and camera capture. The next gate covers research and measured laptop performance, including a separate physical trial with the full processing workload.
 
 | Gate | Deliverable | Acceptance evidence |
 | --- | --- | --- |
