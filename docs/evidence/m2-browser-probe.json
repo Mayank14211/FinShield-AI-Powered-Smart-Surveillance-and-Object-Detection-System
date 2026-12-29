@@ -1,0 +1,8 @@
+{
+  "device": "Chromium synthetic camera",
+  "browser": "159.0.8154.113",
+  "server": "Docker loopback",
+  "first_result_ms": 1033.8,
+  "before_stop": "Processed frames: 3",
+  "stopped_and_cleared": true
+}

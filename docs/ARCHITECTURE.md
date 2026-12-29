@@ -14,6 +14,20 @@ flowchart LR
 
 The feasibility probe exercises local browser capture, container processing and display. A custom Streamlit component uses the secure localhost browser context. Camera access requires an operator action. Each acknowledged frame permits one more capture. Stop or page exit releases the media tracks. Stop sends a clearing event to replace the last frame and result. Only metadata-free grayscale conversion runs in this probe.
 
+## Vision engine implemented
+
+The still decoder, local video iterator and browser JPEG adapter all produce a `Frame` with an opaque source ID, sequence number, timestamp in seconds and a three-channel uint8 BGR image. Local clip times derive from the reported frame rate. Use a unique stream ID per replay. Create one `VisionSession` per stream and call `analyze` in order. Its context manager closes the worker and clears tracking state.
+
+| Stage | Design and boundaries |
+| --- | --- |
+| Input | Bound PNG and JPEG decoding before pixel allocation. Limit camera frames to 640 × 480 and 256,000 encoded bytes. The local clip iterator supports AVI, MOV and MP4 using OpenCV's FFmpeg backend. |
+| Frame analysis | Preserve aspect ratio and return spatial outputs in the prepared image's pixel coordinates. Produce grayscale and CLAHE views. Options enable Canny edges, Otsu thresholding, filled contours, HOG, ORB and Haar. Contour filling assumes a contrasting background dominates the border. |
+| Detection | OpenCV DNN runs the checksum-verified Ultralytics YOLOv5n v7.0 ONNX model on a padded 640 × 640 tensor. Suppress overlapping boxes within each class. Boxes use left, top, width and height. |
+| Temporal state | Greedy same-class overlap matching assigns one ID per detection and tolerates two missed frames. A new source, a rewind or a resolution change resets tracking and motion history. Optional MOG2 and Farnebäck flow begin with an empty motion frame. |
+| On-demand text | A single worker takes a private copy of the selected image and runs Tesseract over pipes with a ten-second timeout. Callers poll the returned future. The result carries the capture identity, raw text and fields parsed from the simulated templates. Missing or conflicting fields stay empty. Closing cancels queued work. An active process can finish within the timeout. |
+
+The probe uses the shared camera decoder for its grayscale response. The full engine is exercised by the acceptance suite and inspection tool. Future UI callers must discard results for superseded requests and release completed futures after review.
+
 ## Planned checkout workflow
 
 ```mermaid

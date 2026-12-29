@@ -2,6 +2,8 @@
 
 Each gate requires recorded evidence in [Progress](PROGRESS.md). An unsuccessful check keeps the milestone open.
 
+Milestones 1 and 2 have passed. The presenter verified the physical webcam trial. Docker ran all vision checks with the pinned model and OCR toolchain. Milestone 3 is the next gate.
+
 | Gate | Deliverable | Acceptance evidence |
 | --- | --- | --- |
 | 1. Foundation and feasibility | Repository conventions, locked Python environment, independent synthetic scenarios, browser-to-container probe, hardware measurements | Repeat dataset generation, decode every QR, replay the labeled clip, inspect delayed and ambiguous records, test repeatability and session separation. Build and run Docker. Verify Chromium's synthetic camera round trip, then have the presenter authorize an object-only physical camera trial and see successive processed frames. Test stop and clear. |

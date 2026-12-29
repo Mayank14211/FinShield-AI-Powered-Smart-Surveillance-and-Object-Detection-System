@@ -5,3 +5,5 @@ Use docs/IMPLEMENTATION_PLAN.md for milestone order and docs/PROGRESS.md for the
 Use typed Python modules and Pytest. Keep fixture generation, image processing, ledger decisions, model evaluation and UI state separate. Record experimental inputs and dependency versions. Keep generated examples deterministic, maintain independent checkout expectations, and split evaluation data by session.
 
 Only synthetic financial data, inert QR payloads and controlled object-only camera scenes are in scope. Keep live frames in volatile session memory. Report potential indicators with evidence. Include uncertainty and never present a simulated alert as confirmed financial fraud.
+
+Run the complete vision suite in the pinned Docker environment. Keep one vision session per input stream. Test with procedural targets, verify model digests before loading and never log frames or OCR content.

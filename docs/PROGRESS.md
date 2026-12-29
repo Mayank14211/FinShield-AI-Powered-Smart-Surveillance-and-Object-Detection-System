@@ -2,7 +2,7 @@
 
 ## Milestone 1 — passed
 
-The repository started empty. FinShield now has a deterministic synthetic dataset generator, separate expected orders and timed merchant records, an object-only replay clip, and a loopback Streamlit camera probe. See [the seven gates](IMPLEMENTATION_PLAN.md).
+Local checkpoint `6be2d22` records the foundation and the presenter's camera acceptance. FinShield now has a deterministic synthetic dataset generator, separate expected orders and timed merchant records, an object-only replay clip, and a loopback Streamlit camera probe. See [the seven gates](IMPLEMENTATION_PLAN.md).
 
 | Check | Observation |
 | --- | --- |
@@ -18,6 +18,22 @@ The repository started empty. FinShield now has a deterministic synthetic datase
 
 The transport uses the browser camera in a Streamlit component with one request in flight. This avoids forwarding a USB device into a Linux container. A controlled comparison with the full vision and OCR workloads belongs to Milestone 6. The current probe sets no performance target.
 
-## Milestone 2 — in progress
+## Milestone 2 — passed
 
-The physical camera check closes the first gate. The next gate covers the eight modules and their shared frame interface.
+On the same laptop, the final Docker run passed **22 tests in 6.82 seconds** using Python 3.11.14, OpenCV 4.10.0 and Tesseract 5.3.0. The Windows Python 3.10.10 run passed 21 in 12.05 seconds and skipped the Tesseract integration test because the native executable was absent. The Docker run executed that test. These durations cover testing and setup. Live performance targets remain deferred.
+
+| Acceptance check | Evidence |
+| --- | --- |
+| Processing and segmentation | The generated 640 × 480 PNG decoded losslessly, resized to 320 × 240, and produced grayscale and CLAHE outputs. Canny, Otsu and filled contours separated both targets from the background. |
+| Descriptors | 3,780 HOG values and 500 ORB keypoints on the labeled still. A flat image returned zero ORB points. |
+| Haar | One box at (51, 60), width and height 219 pixels, on the procedural illustration. |
+| YOLO and tracking | The clock and stop sign retained distinct IDs across eight MJPEG frames. Minimum intersection over union across 16 boxes was 0.8836. The test also verified both classes through the browser JPEG adapter. |
+| Motion | The expected displacement was 12 pixels to the right. Median flow over moving pixels in the card region was 12.001 horizontal and −0.002 vertical pixels on the first transition. The fixed QR region showed no foreground after cleanup. |
+| OCR | Reference, amount, recipient and displayed status matched on one UPI still and one encoded banking clip frame. A blurred reference returned no value. A separate delayed-worker test verified frame ownership, continued tracking and rejection of concurrent OCR requests. |
+| Browser regression | The updated probe passed with Chrome's synthetic device, three processed frames and a successful stop. [Browser evidence](evidence/m2-browser-probe.json) |
+
+[Inspect the generated views](evidence/m2-views.png). Reproduction commands are in the [README](../README.md).
+
+**Limitations and corrections.** YOLO missed a preliminary stylized bottle drawing. The two-class check uses a clock and stop sign and covers a short, unobstructed trajectory. Optical flow has outliers near textureless edges. The first motion run flagged 172 pixels in a stationary region due to MJPEG artifacts. A 3 × 3 opening suppressed that noise. The container initially denied model access to the service user. The build now grants read access and the checksum test fails closed for changed models.
+
+**Next gate.** Milestone 3 covers financial verification. The Streamlit page still serves the camera feasibility check. Dashboard integration and full workload measurements are scheduled for milestones 5 and 6.

@@ -2,7 +2,30 @@
 
 FinShield AI is a computer vision and machine learning demonstration for a controlled retail payment counter. The planned dashboard correlates simulated payment screens, nonpayable QR codes and a synthetic merchant ledger to explain potential discrepancies and unusual transactions.
 
-**Current implementation:** Milestone 1 provides reproducible synthetic inputs, an object-only camera feasibility probe, a locked Docker environment and executable acceptance tests. See [verified results and outstanding gates](docs/PROGRESS.md).
+**Milestones 1 and 2 passed.** The Python vision engine accepts still images, recorded video and decoded browser frames. The Streamlit entry point currently runs the camera feasibility probe. [Results and limitations](docs/PROGRESS.md)
+
+![Vision engine outputs on controlled synthetic targets](docs/evidence/m2-views.png)
+
+## Verify the vision engine
+
+Run the complete acceptance suite in Docker. It includes the pinned model, Tesseract and English language data. No camera permission is needed for this suite.
+
+```sh
+docker compose -p finshield-m2 build
+docker compose -p finshield-m2 run --rm --no-deps -T probe python -m pytest -q -s -p no:cacheprovider
+```
+
+For native Python, follow the environment setup below, put Tesseract 5.3.0 with English data on PATH and run `python -m tools.fetch_yolo`. To regenerate the synthetic inspection sheet, run `python -m tools.inspect_vision build/vision.png`. See the [vision interface](docs/ARCHITECTURE.md) and [model sources](docs/DATASET.md).
+
+```python
+from finshield.vision.engine import Options, VisionSession
+from finshield.vision.preprocessing import Frame
+from finshield.vision_targets import objects
+
+with VisionSession() as session:
+    result = session.analyze(Frame("example", 0, 0.0, objects()), Options(features=True))
+    print([(item.label, item.track_id) for item in result.objects])
+```
 
 ## Run the foundation
 
@@ -25,6 +48,7 @@ For the native workflow, use Python 3.11 in a virtual environment in VS Code or 
 
 ```sh
 python -m pip install --require-hashes -r requirements.lock
+python -m tools.fetch_yolo
 python -m finshield.fixtures demo-data
 python -m pytest -q
 python -m tools.benchmark_probe

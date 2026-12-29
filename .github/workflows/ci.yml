@@ -1,16 +1,18 @@
-name: FinShield foundation
+name: FinShield acceptance
 on: [push, pull_request, workflow_dispatch]
 permissions:
   contents: read
 jobs:
-  foundation:
+  acceptance:
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
       - name: Build locked environment
         run: docker compose build
-      - name: Run foundation tests
+      - name: Check OCR installation
+        run: docker compose run --rm --no-deps probe tesseract --version
+      - name: Run foundation and vision tests
         run: docker compose run --rm --no-deps probe python -m pytest -q -p no:cacheprovider
       - name: Start local probe
         run: docker compose up -d --wait --wait-timeout 90

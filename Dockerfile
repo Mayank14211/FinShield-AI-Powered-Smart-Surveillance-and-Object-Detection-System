@@ -3,6 +3,9 @@ ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 STREAMLIT_BROWSER_GATHER_USAGE_
 WORKDIR /app
 COPY requirements.lock .
 RUN --mount=type=cache,target=/root/.cache/pip pip install --disable-pip-version-check --require-hashes -r requirements.lock && useradd --create-home finshield
+RUN apt-get update && apt-get install -y --no-install-recommends tesseract-ocr=5.3.0-2 tesseract-ocr-eng=1:4.1.0-2 && rm -rf /var/lib/apt/lists/*
+ADD --checksum=sha256:04f0e55c26f58d17145b36045780fe1250d5bd2187543e11568e5141d05b3262 --chmod=0444 https://github.com/ultralytics/yolov5/releases/download/v7.0/yolov5n.onnx /app/build/yolov5n.onnx
+RUN chmod 0755 /app/build && chmod 0444 /app/build/yolov5n.onnx
 COPY --chown=finshield:finshield finshield ./finshield
 COPY --chown=finshield:finshield .streamlit ./.streamlit
 COPY --chown=finshield:finshield tests ./tests
