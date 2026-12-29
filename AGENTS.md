@@ -1,0 +1,7 @@
+# FinShield AI development protocol
+
+Use docs/IMPLEMENTATION_PLAN.md for milestone order and docs/PROGRESS.md for the latest gate. Implement one milestone at a time. Run its acceptance checks and record actual evidence and blockers before advancing. Keep docs/ARCHITECTURE.md aligned with the code.
+
+Use typed Python modules and Pytest. Keep fixture generation, image processing, ledger decisions, model evaluation and UI state separate. Record experimental inputs and dependency versions. Keep generated examples deterministic, maintain independent checkout expectations, and split evaluation data by session.
+
+Only synthetic financial data, inert QR payloads and controlled object-only camera scenes are in scope. Keep live frames in volatile session memory. Report potential indicators with evidence. Include uncertainty and never present a simulated alert as confirmed financial fraud.

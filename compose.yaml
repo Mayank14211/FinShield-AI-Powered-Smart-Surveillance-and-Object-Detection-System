@@ -1,0 +1,11 @@
+services:
+  probe:
+    build: .
+    ports:
+      - "127.0.0.1:8501:8501"
+    read_only: true
+    tmpfs:
+      - /tmp
+      - /home/finshield/.streamlit
+    security_opt:
+      - no-new-privileges:true

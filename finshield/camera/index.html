@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><title>Controlled camera probe</title>
+<style>body{font:16px system-ui;color:#25384a;margin:6px}button{padding:8px;margin:4px}figure{display:inline-block;width:45%;margin:8px 1%}img,video{width:100%;aspect-ratio:4/3;background:#e8edf0;object-fit:contain}figcaption{margin-bottom:4px}</style>
+<label><input type="checkbox" id="consent"> I have authorized this object-only scene.</label>
+<div><button id="start" disabled>Start camera</button><button id="stop" disabled>Stop and clear</button></div>
+<figure><figcaption>Browser camera</figcaption><video autoplay playsinline muted></video></figure>
+<figure><figcaption>Python grayscale result</figcaption><img id="preview" alt="Processed preview"></figure>
+<p role="status" id="status">Camera off</p>
+<script>
+const el = id => document.getElementById(id);
+const video = document.querySelector("video"), canvas = document.createElement("canvas");
+const send = (type, data={}) => parent.postMessage({isStreamlitMessage:true,type:"streamlit:"+type,...data},location.origin);
+const publish = value => send("setComponentValue",{value,dataType:"json"});
+let stream, running=false, generation=0, waiting="", frames=0, timer;
+function stopCamera(report=true) {
+  generation++; running=false; clearTimeout(timer); waiting="";
+  if(stream) stream.getTracks().forEach(track=>track.stop());
+  stream=null; video.srcObject=null; canvas.width=0; el("preview").removeAttribute("src");
+  el("consent").checked=false; el("consent").disabled=false; el("start").disabled=true;
+  el("stop").disabled=true; el("status").textContent="Camera off";
+  if(report) publish({kind:"clear",id:crypto.randomUUID()});
+}
+function capture() {
+  if(!running || waiting) return;
+  if(!video.videoWidth){timer=setTimeout(capture,100);return;}
+  const scale=Math.min(1,640/video.videoWidth,480/video.videoHeight);
+  canvas.width=Math.max(1,Math.round(video.videoWidth*scale));
+  canvas.height=Math.max(1,Math.round(video.videoHeight*scale));
+  canvas.getContext("2d").drawImage(video,0,0,canvas.width,canvas.height);
+  waiting=crypto.randomUUID();
+  publish({kind:"frame",id:waiting,jpeg:canvas.toDataURL("image/jpeg",0.65).split(",")[1]});
+}
+el("consent").onchange=()=>el("start").disabled=!el("consent").checked;
+el("stop").onclick=()=>stopCamera();
+el("start").onclick=async()=>{
+  el("start").disabled=true; el("stop").disabled=false; el("consent").disabled=true;
+  const current=++generation;
+  try {
+    const device=await navigator.mediaDevices.getUserMedia({video:{width:{ideal:640},height:{ideal:480}},audio:false});
+    if(current!==generation){device.getTracks().forEach(t=>t.stop());return;}
+    stream=device; video.srcObject=stream; await video.play();
+    if(current!==generation)return;
+    running=true; frames=0; el("status").textContent="Waiting for Python"; capture();
+  } catch(error){if(current===generation){stopCamera();el("status").textContent="Camera unavailable: "+error.name;}}
+};
+addEventListener("message",event=>{
+  if(event.source!==parent || event.origin!==location.origin || event.data.type!=="streamlit:render")return;
+  send("setFrameHeight",{height:document.body.scrollHeight+12});
+  const reply=event.data.args.reply;
+  if(!running || !waiting || reply.id!==waiting)return;
+  waiting="";
+  if(reply.error){stopCamera();el("status").textContent=reply.error;return;}
+  el("preview").src="data:image/jpeg;base64,"+reply.preview;
+  el("status").textContent="Processed frames: "+(++frames);
+  timer=setTimeout(capture,100);
+});
+addEventListener("pagehide",()=>stopCamera(false));
+document.addEventListener("visibilitychange",()=>{if(document.hidden && (running || stream || el("consent").disabled))stopCamera();});
+send("componentReady",{apiVersion:1});
+</script></html>

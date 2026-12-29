@@ -1,0 +1,11 @@
+*
+!requirements.lock
+!finshield/
+!finshield/**
+!.streamlit/
+!.streamlit/**
+!tests/
+!tests/**
+!pytest.ini
+!camera_probe.py
+**/__pycache__

@@ -1,0 +1,6 @@
+numpy==1.26.4
+opencv-python-headless==4.10.0.84
+pillow==11.3.0
+streamlit==1.50.0
+pyarrow==18.1.0
+pytest==8.3.5

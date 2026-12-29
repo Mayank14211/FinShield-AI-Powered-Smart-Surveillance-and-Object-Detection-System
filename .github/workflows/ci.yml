@@ -1,0 +1,23 @@
+name: FinShield foundation
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  foundation:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build locked environment
+        run: docker compose build
+      - name: Run foundation tests
+        run: docker compose run --rm --no-deps probe python -m pytest -q -p no:cacheprovider
+      - name: Start local probe
+        run: docker compose up -d --wait --wait-timeout 90
+      - name: Exercise browser capture using a synthetic device
+        run: |
+          python -m pip install uv==0.11.7
+          uv run --script tools/browser_acceptance.py
+      - name: Stop probe
+        if: always()
+        run: docker compose down
