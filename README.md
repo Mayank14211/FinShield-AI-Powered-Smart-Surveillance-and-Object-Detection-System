@@ -87,11 +87,11 @@ Choose a fresh destination on repeat runs. A labeled clip, inert QR images, rece
 
 ## Verify browser transport without a physical camera
 
-With the dashboard on port 8501, Chrome and uv installed, use the generated `demo-data` directory above. Alternatively, generate it once from Docker in a clean checkout.
+With the dashboard on port 8501, Chrome and uv installed, use the generated `demo-data` directory above and run the last command. Alternatively, run all three commands once in a clean checkout with Bash or PowerShell 7.4+ for the binary pipe.
 
 ```sh
 docker compose -p finshield-m1 exec -T probe python -m finshield.fixtures /tmp/demo-data
-docker compose -p finshield-m1 cp probe:/tmp/demo-data ./demo-data
+docker compose -p finshield-m1 exec -T probe tar -C /tmp -cf - demo-data | tar -xf -
 uv run --locked --script tools/browser_acceptance.py --report build/browser.json
 ```
 

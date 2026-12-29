@@ -95,4 +95,6 @@ This checkpoint integrates the engines from `6254ddd` in the local Streamlit das
 
 The first source-switch test found that a pending QR selection could be dropped when moving from an uploaded clip to the camera. The component now resends the selected settings after a clear. The final run passed that transition. CI generates fresh synthetic upload fixtures in Docker and exercises the same browser script.
 
+**CI correction.** [The first push](https://github.com/Mayank14211/FinShield-AI-Powered-Smart-Surveillance-and-Object-Detection-System/actions/runs/52534886485) passed all 75 tests in 14.95 seconds. Fixture generation succeeded, but Docker Compose copy could not read the tmpfs directory on the runner. The browser step now streams a tar archive from inside the container. Local extraction returned 19 files and the transferred AVI decoded all 32 frames.
+
 **Limits.** These tests used generated imagery and simulated camera sources. The physical Milestone 1 trial covered the grayscale probe only. Processing speed depends on the hardware and browser round trip. The integrated physical trial, latency study and target selection remain open for Milestone 6. The dashboard retains only current session evidence and makes no fraud determination.
