@@ -2,9 +2,27 @@
 
 FinShield AI is a computer vision and machine learning demonstration for a controlled retail payment counter. The planned dashboard correlates simulated payment screens, nonpayable QR codes and a synthetic merchant ledger to explain potential discrepancies and unusual transactions.
 
-**Milestones 1–3 passed.** The Python engine processes still images, recorded video and browser frames. The payment worker checks demo QR codes and confirmations against a synthetic ledger. The Streamlit entry point currently runs the camera feasibility probe. [Results and limitations](docs/PROGRESS.md)
+**Milestones 1–4 passed.** The Python engine processes still images, recorded video and browser frames. The payment worker checks demo QR codes and confirmations against a synthetic ledger. The anomaly detectors score sale amounts and payment frequency. The Streamlit entry point currently runs the camera feasibility probe. [Results and limitations](docs/PROGRESS.md)
 
 ![Vision engine outputs on controlled synthetic targets](docs/evidence/m2-views.png)
+
+## Compare the anomaly detectors
+
+Isolation Forest caught five more labeled payments and raised five more false alerts than the statistical baseline. Both caught all four large sales and all four bursts in the 180 held-out synthetic payments.
+
+| Detector | Event precision | Event recall | False alerts on 152 ordinary payments | Mean time to first burst alert |
+| --- | ---: | ---: | ---: | ---: |
+| Isolation Forest | 83.87% | 92.86% | 5 | 0.50 s |
+| Tukey upper fences | 100.00% | 75.00% | 0 | 1.75 s |
+
+Delays use the simulated transaction clock. Each burst contributes one timing observation. [Method and limitations](docs/PROGRESS.md#milestone-4--passed) · [Event evidence and model settings](docs/evidence/m4-comparison.json)
+
+```sh
+docker compose -p finshield-m4 build
+docker compose -p finshield-m4 run --rm --no-deps -T probe python -m finshield.anomalies.evaluate
+```
+
+The command generates the seeded sessions in a temporary directory, fits both detectors and prints JSON. To evaluate an existing generated CSV from the native environment, run `python -m finshield.anomalies.evaluate demo-data/transactions.csv`.
 
 ## Replay the payment checks
 
@@ -22,8 +40,8 @@ Look for checkout C3 to move from **Awaiting ledger** at second 40 to **Matched*
 Run the complete acceptance suite in Docker. It includes the pinned model, Tesseract and English language data. No camera permission is needed for this suite.
 
 ```sh
-docker compose -p finshield-m3 build
-docker compose -p finshield-m3 run --rm --no-deps -T probe python -m pytest -q -s -p no:cacheprovider
+docker compose -p finshield-m4 build
+docker compose -p finshield-m4 run --rm --no-deps -T probe python -m pytest -q -s -p no:cacheprovider
 ```
 
 For native Python, follow the environment setup below, put Tesseract 5.3.0 with English data on PATH and run `python -m tools.fetch_yolo`. To regenerate the synthetic inspection sheet, run `python -m tools.inspect_vision build/vision.png`. See the [vision interface](docs/ARCHITECTURE.md) and [model sources](docs/DATASET.md).

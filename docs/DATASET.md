@@ -13,6 +13,12 @@ Regenerate with `python -m finshield.fixtures demo-data` in an empty destination
 
 The object-only clip tests image transport, motion and label alignment. The generator creates every fixture procedurally. The project owner can select redistribution terms before release.
 
+## Transaction experiment
+
+Each session has 45 events. Sessions S00–S07 provide 360 ordinary training sales. S08–S11 provide 180 evaluation sales. In each evaluation session, event 15 is a sale of INR 4,800. Events 32 through 37 form a six-payment burst at one-second intervals. Ordinary gaps range from 12 to 40 seconds. Event indices start at zero.
+
+Only the two observed features enter scoring. The labeled stream supports reproducible experiments across both detectors. Its fixed schedule and synthetic amount distribution limit generalization to other counters. The [comparison report](evidence/m4-comparison.json) records the input digest and every missed or falsely flagged payment.
+
 ## Vision acceptance targets and dependencies
 
 `finshield/vision_targets.py` renders a clock, stop sign and illustrated face for the vision checks. The clip test shifts the clock by eight pixels per frame while the sign remains still. Expected boxes are defined independently in the tests. No photos or captured webcam images are included.

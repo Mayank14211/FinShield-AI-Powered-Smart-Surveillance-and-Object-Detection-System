@@ -9,3 +9,5 @@ Only synthetic financial data, inert QR payloads and controlled object-only came
 Run the complete vision suite in the pinned Docker environment. Keep one vision session per input stream. Test with procedural targets, verify model digests before loading and never log frames or OCR content.
 
 Keep merchant orders independent of decoded QR and OCR observations. Use integer INR minor units and a monotonic simulation clock. Verify delayed, expired and ambiguous cases in addition to matches. Run `python -m finshield.payments.replay` in Docker to reproduce the payment evidence after changes.
+
+Fit anomaly detectors only on ordinary training sessions. Compute each window in arrival order within its session. Keep event IDs, timestamps, split assignments and labels out of model inputs. Run `python -m finshield.anomalies.evaluate` in Docker after detector or fixture changes. Record payment-level errors and first-alert delays for whole bursts.

@@ -1,0 +1,566 @@
+{
+  "versions": {
+    "python": "3.11.14",
+    "numpy": "1.26.4",
+    "scikit_learn": "1.7.2"
+  },
+  "input": {
+    "sha256": "82ca75c1de9a63e351bab80625b69916ceebfaeac505648e75252598d585a490",
+    "training_sessions": [
+      "S00",
+      "S01",
+      "S02",
+      "S03",
+      "S04",
+      "S05",
+      "S06",
+      "S07"
+    ],
+    "evaluation_sessions": [
+      "S08",
+      "S09",
+      "S10",
+      "S11"
+    ],
+    "training_events": 360,
+    "evaluation_events": 180,
+    "window_s": 30,
+    "amount_range_minor": [
+      8200,
+      55000
+    ],
+    "count_range": [
+      1,
+      3
+    ],
+    "training_count_frequency": {
+      "1": 145,
+      "2": 207,
+      "3": 8
+    }
+  },
+  "isolation_forest": {
+    "seed": 7103,
+    "trees": 200,
+    "contamination": 0.05,
+    "threshold": 0.58595121,
+    "metrics": {
+      "true_positives": 26,
+      "true_negatives": 147,
+      "false_positives": 5,
+      "false_negatives": 2,
+      "precision": 0.83871,
+      "recall": 0.928571,
+      "f1": 0.881356,
+      "false_positive_rate": 0.032895,
+      "false_alert_ids": [
+        "S09-29",
+        "S10-03",
+        "S11-09",
+        "S11-12",
+        "S11-18"
+      ],
+      "missed_event_ids": [
+        "S09-32",
+        "S11-32"
+      ],
+      "large_amount_hits": 4,
+      "large_amount_total": 4,
+      "burst_payment_hits": 22,
+      "burst_payment_total": 24,
+      "burst_episodes_detected": 4,
+      "burst_episodes_total": 4,
+      "mean_first_alert_delay_s": 0.5,
+      "burst_episodes": [
+        {
+          "start": "S08-32",
+          "end": "S08-37",
+          "first_alert": "S08-32",
+          "delay_s": 0
+        },
+        {
+          "start": "S09-32",
+          "end": "S09-37",
+          "first_alert": "S09-33",
+          "delay_s": 1
+        },
+        {
+          "start": "S10-32",
+          "end": "S10-37",
+          "first_alert": "S10-32",
+          "delay_s": 0
+        },
+        {
+          "start": "S11-32",
+          "end": "S11-37",
+          "first_alert": "S11-33",
+          "delay_s": 1
+        }
+      ]
+    }
+  },
+  "tukey_baseline": {
+    "upper_fence_amount_minor": 77512.5,
+    "upper_fence_count": 3.5,
+    "metrics": {
+      "true_positives": 21,
+      "true_negatives": 152,
+      "false_positives": 0,
+      "false_negatives": 7,
+      "precision": 1.0,
+      "recall": 0.75,
+      "f1": 0.857143,
+      "false_positive_rate": 0.0,
+      "false_alert_ids": [],
+      "missed_event_ids": [
+        "S08-32",
+        "S08-33",
+        "S09-32",
+        "S09-33",
+        "S10-32",
+        "S11-32",
+        "S11-33"
+      ],
+      "large_amount_hits": 4,
+      "large_amount_total": 4,
+      "burst_payment_hits": 17,
+      "burst_payment_total": 24,
+      "burst_episodes_detected": 4,
+      "burst_episodes_total": 4,
+      "mean_first_alert_delay_s": 1.75,
+      "burst_episodes": [
+        {
+          "start": "S08-32",
+          "end": "S08-37",
+          "first_alert": "S08-34",
+          "delay_s": 2
+        },
+        {
+          "start": "S09-32",
+          "end": "S09-37",
+          "first_alert": "S09-34",
+          "delay_s": 2
+        },
+        {
+          "start": "S10-32",
+          "end": "S10-37",
+          "first_alert": "S10-33",
+          "delay_s": 1
+        },
+        {
+          "start": "S11-32",
+          "end": "S11-37",
+          "first_alert": "S11-34",
+          "delay_s": 2
+        }
+      ]
+    }
+  },
+  "labeled_anomalies_and_false_alerts": [
+    {
+      "id": "S08-15",
+      "label": "large_amount",
+      "at_s": 466,
+      "amount_minor": 480000,
+      "count": 2,
+      "forest_score": 0.59658008,
+      "forest_flag": true,
+      "baseline_flag": true,
+      "above_fence": [
+        "amount_minor"
+      ]
+    },
+    {
+      "id": "S08-32",
+      "label": "burst",
+      "at_s": 868,
+      "amount_minor": 52900,
+      "count": 3,
+      "forest_score": 0.7474284,
+      "forest_flag": true,
+      "baseline_flag": false,
+      "above_fence": []
+    },
+    {
+      "id": "S08-33",
+      "label": "burst",
+      "at_s": 869,
+      "amount_minor": 11500,
+      "count": 3,
+      "forest_score": 0.7369142,
+      "forest_flag": true,
+      "baseline_flag": false,
+      "above_fence": []
+    },
+    {
+      "id": "S08-34",
+      "label": "burst",
+      "at_s": 870,
+      "amount_minor": 39700,
+      "count": 4,
+      "forest_score": 0.72159173,
+      "forest_flag": true,
+      "baseline_flag": true,
+      "above_fence": [
+        "count"
+      ]
+    },
+    {
+      "id": "S08-35",
+      "label": "burst",
+      "at_s": 871,
+      "amount_minor": 25700,
+      "count": 5,
+      "forest_score": 0.69999552,
+      "forest_flag": true,
+      "baseline_flag": true,
+      "above_fence": [
+        "count"
+      ]
+    },
+    {
+      "id": "S08-36",
+      "label": "burst",
+      "at_s": 872,
+      "amount_minor": 26600,
+      "count": 6,
+      "forest_score": 0.69213621,
+      "forest_flag": true,
+      "baseline_flag": true,
+      "above_fence": [
+        "count"
+      ]
+    },
+    {
+      "id": "S08-37",
+      "label": "burst",
+      "at_s": 873,
+      "amount_minor": 53800,
+      "count": 7,
+      "forest_score": 0.75403753,
+      "forest_flag": true,
+      "baseline_flag": true,
+      "above_fence": [
+        "count"
+      ]
+    },
+    {
+      "id": "S09-15",
+      "label": "large_amount",
+      "at_s": 430,
+      "amount_minor": 480000,
+      "count": 1,
+      "forest_score": 0.66282768,
+      "forest_flag": true,
+      "baseline_flag": true,
+      "above_fence": [
+        "amount_minor"
+      ]
+    },
+    {
+      "id": "S09-29",
+      "label": "ordinary",
+      "at_s": 806,
+      "amount_minor": 52300,
+      "count": 1,
+      "forest_score": 0.59579789,
+      "forest_flag": true,
+      "baseline_flag": false,
+      "above_fence": []
+    },
+    {
+      "id": "S09-32",
+      "label": "burst",
+      "at_s": 878,
+      "amount_minor": 49800,
+      "count": 2,
+      "forest_score": 0.4885875,
+      "forest_flag": false,
+      "baseline_flag": false,
+      "above_fence": []
+    },
+    {
+      "id": "S09-33",
+      "label": "burst",
+      "at_s": 879,
+      "amount_minor": 11800,
+      "count": 3,
+      "forest_score": 0.73841148,
+      "forest_flag": true,
+      "baseline_flag": false,
+      "above_fence": []
+    },
+    {
+      "id": "S09-34",
+      "label": "burst",
+      "at_s": 880,
+      "amount_minor": 52200,
+      "count": 4,
+      "forest_score": 0.73950233,
+      "forest_flag": true,
+      "baseline_flag": true,
+      "above_fence": [
+        "count"
+      ]
+    },
+    {
+      "id": "S09-35",
+      "label": "burst",
+      "at_s": 881,
+      "amount_minor": 8000,
+      "count": 5,
+      "forest_score": 0.74966673,
+      "forest_flag": true,
+      "baseline_flag": true,
+      "above_fence": [
+        "count"
+      ]
+    },
+    {
+      "id": "S09-36",
+      "label": "burst",
+      "at_s": 882,
+      "amount_minor": 44800,
+      "count": 6,
+      "forest_score": 0.72396946,
+      "forest_flag": true,
+      "baseline_flag": true,
+      "above_fence": [
+        "count"
+      ]
+    },
+    {
+      "id": "S09-37",
+      "label": "burst",
+      "at_s": 883,
+      "amount_minor": 55000,
+      "count": 7,
+      "forest_score": 0.757606,
+      "forest_flag": true,
+      "baseline_flag": true,
+      "above_fence": [
+        "count"
+      ]
+    },
+    {
+      "id": "S10-03",
+      "label": "ordinary",
+      "at_s": 105,
+      "amount_minor": 25800,
+      "count": 3,
+      "forest_score": 0.70018353,
+      "forest_flag": true,
+      "baseline_flag": false,
+      "above_fence": []
+    },
+    {
+      "id": "S10-15",
+      "label": "large_amount",
+      "at_s": 408,
+      "amount_minor": 480000,
+      "count": 1,
+      "forest_score": 0.66282768,
+      "forest_flag": true,
+      "baseline_flag": true,
+      "above_fence": [
+        "amount_minor"
+      ]
+    },
+    {
+      "id": "S10-32",
+      "label": "burst",
+      "at_s": 808,
+      "amount_minor": 45500,
+      "count": 3,
+      "forest_score": 0.73228568,
+      "forest_flag": true,
+      "baseline_flag": false,
+      "above_fence": []
+    },
+    {
+      "id": "S10-33",
+      "label": "burst",
+      "at_s": 809,
+      "amount_minor": 35400,
+      "count": 4,
+      "forest_score": 0.70153673,
+      "forest_flag": true,
+      "baseline_flag": true,
+      "above_fence": [
+        "count"
+      ]
+    },
+    {
+      "id": "S10-34",
+      "label": "burst",
+      "at_s": 810,
+      "amount_minor": 13600,
+      "count": 5,
+      "forest_score": 0.73549267,
+      "forest_flag": true,
+      "baseline_flag": true,
+      "above_fence": [
+        "count"
+      ]
+    },
+    {
+      "id": "S10-35",
+      "label": "burst",
+      "at_s": 811,
+      "amount_minor": 52600,
+      "count": 6,
+      "forest_score": 0.74471548,
+      "forest_flag": true,
+      "baseline_flag": true,
+      "above_fence": [
+        "count"
+      ]
+    },
+    {
+      "id": "S10-36",
+      "label": "burst",
+      "at_s": 812,
+      "amount_minor": 25400,
+      "count": 7,
+      "forest_score": 0.70320055,
+      "forest_flag": true,
+      "baseline_flag": true,
+      "above_fence": [
+        "count"
+      ]
+    },
+    {
+      "id": "S10-37",
+      "label": "burst",
+      "at_s": 813,
+      "amount_minor": 32400,
+      "count": 8,
+      "forest_score": 0.69232149,
+      "forest_flag": true,
+      "baseline_flag": true,
+      "above_fence": [
+        "count"
+      ]
+    },
+    {
+      "id": "S11-09",
+      "label": "ordinary",
+      "at_s": 268,
+      "amount_minor": 53400,
+      "count": 1,
+      "forest_score": 0.62212259,
+      "forest_flag": true,
+      "baseline_flag": false,
+      "above_fence": []
+    },
+    {
+      "id": "S11-12",
+      "label": "ordinary",
+      "at_s": 317,
+      "amount_minor": 37700,
+      "count": 3,
+      "forest_score": 0.71285137,
+      "forest_flag": true,
+      "baseline_flag": false,
+      "above_fence": []
+    },
+    {
+      "id": "S11-15",
+      "label": "large_amount",
+      "at_s": 385,
+      "amount_minor": 480000,
+      "count": 2,
+      "forest_score": 0.59658008,
+      "forest_flag": true,
+      "baseline_flag": true,
+      "above_fence": [
+        "amount_minor"
+      ]
+    },
+    {
+      "id": "S11-18",
+      "label": "ordinary",
+      "at_s": 454,
+      "amount_minor": 8000,
+      "count": 2,
+      "forest_score": 0.609988,
+      "forest_flag": true,
+      "baseline_flag": false,
+      "above_fence": []
+    },
+    {
+      "id": "S11-32",
+      "label": "burst",
+      "at_s": 828,
+      "amount_minor": 45200,
+      "count": 2,
+      "forest_score": 0.46696478,
+      "forest_flag": false,
+      "baseline_flag": false,
+      "above_fence": []
+    },
+    {
+      "id": "S11-33",
+      "label": "burst",
+      "at_s": 829,
+      "amount_minor": 11800,
+      "count": 3,
+      "forest_score": 0.73841148,
+      "forest_flag": true,
+      "baseline_flag": false,
+      "above_fence": []
+    },
+    {
+      "id": "S11-34",
+      "label": "burst",
+      "at_s": 830,
+      "amount_minor": 49800,
+      "count": 4,
+      "forest_score": 0.73318066,
+      "forest_flag": true,
+      "baseline_flag": true,
+      "above_fence": [
+        "count"
+      ]
+    },
+    {
+      "id": "S11-35",
+      "label": "burst",
+      "at_s": 831,
+      "amount_minor": 9000,
+      "count": 5,
+      "forest_score": 0.73462506,
+      "forest_flag": true,
+      "baseline_flag": true,
+      "above_fence": [
+        "count"
+      ]
+    },
+    {
+      "id": "S11-36",
+      "label": "burst",
+      "at_s": 832,
+      "amount_minor": 50500,
+      "count": 6,
+      "forest_score": 0.73241758,
+      "forest_flag": true,
+      "baseline_flag": true,
+      "above_fence": [
+        "count"
+      ]
+    },
+    {
+      "id": "S11-37",
+      "label": "burst",
+      "at_s": 833,
+      "amount_minor": 18100,
+      "count": 7,
+      "forest_score": 0.71866506,
+      "forest_flag": true,
+      "baseline_flag": true,
+      "above_fence": [
+        "count"
+      ]
+    }
+  ]
+}

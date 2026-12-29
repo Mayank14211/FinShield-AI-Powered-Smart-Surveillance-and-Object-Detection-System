@@ -2,7 +2,7 @@
 
 Each gate requires recorded evidence in [Progress](PROGRESS.md). An unsuccessful check keeps the milestone open.
 
-Milestones 1–3 have passed. The presenter verified the physical webcam trial. Docker ran the foundation, vision and payment checks with pinned YOLO and Tesseract dependencies. Milestone 4 will compare transaction anomaly detectors.
+Milestones 1–4 have passed. Docker ran all four suites. The anomaly comparison records payment and episode outcomes on four held-out sessions. Milestone 5 connects these engines to the Streamlit dashboard.
 
 | Gate | Deliverable | Acceptance evidence |
 | --- | --- | --- |

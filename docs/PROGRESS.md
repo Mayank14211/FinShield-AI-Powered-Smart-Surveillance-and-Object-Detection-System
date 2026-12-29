@@ -51,4 +51,30 @@ The [recorded replay](evidence/m3-replay.json) contains 14 state changes from fo
 | Evidence quality | C5 went to review at 80 and matched on recapture at 82. C6 stayed unresolved with two record IDs for the same reference. |
 | Worker behavior | Verified automatic rechecking without new frames, stale-frame rejection, repeated alert suppression, bounded backlog and cancellation of queued work on shutdown. |
 
-The demo uses one in-memory ledger per replay and retains only the latest decision for each target in its session. Tests use generated assets. The camera page still serves the feasibility check. Milestone 4 covers anomaly detection, followed by dashboard integration in Milestone 5.
+The demo uses one in-memory ledger per replay and retains only the latest decision for each target in its session. Tests use generated assets.
+
+## Milestone 4 — passed
+
+On the same laptop, the Docker suite passed **70 tests in 18.16 seconds** with no skips. The 17 new anomaly tests also passed on native Windows in 8.70 seconds. The comparison used Docker with Python 3.11.14, NumPy 1.26.4 and scikit-learn 1.7.2. Repeating the comparison reproduced the measured outcomes. [Raw comparative results](evidence/m4-comparison.json)
+
+Both detectors trained on 360 ordinary payments from eight sessions. Four separate sessions supplied the same 152 ordinary payments, four large payments and 24 burst payments for evaluation. The 30-second window allows variation in training counts. A ten-second window would always contain one payment because ordinary gaps start at twelve seconds.
+
+| Held-out measure | Isolation Forest | Tukey baseline |
+| --- | ---: | ---: |
+| True positives / false negatives | 26 / 2 | 21 / 7 |
+| True negatives / false positives | 147 / 5 | 152 / 0 |
+| Precision | 83.87% | 100.00% |
+| Recall | 92.86% | 75.00% |
+| F1 | 88.14% | 85.71% |
+| False positive rate | 3.29% | 0.00% |
+| Large payments detected | 4 of 4 | 4 of 4 |
+| Burst payments detected | 22 of 24 | 17 of 24 |
+| Burst episodes detected | 4 of 4 | 4 of 4 |
+| First alert delays for S08, S09, S10, S11 | 0, 1, 0, 1 s | 2, 2, 1, 2 s |
+| Mean first alert delay | 0.50 s | 1.75 s |
+
+**Interpretation.** At the chosen cutoffs, the forest detected each burst earlier, averaging a 1.25-second lead on the simulation clock. Its five false alerts included two ordinary events with three payments in the window. This count appeared in only eight of 360 training examples. A third false alert involved INR 80, below the observed training minimum of INR 82. The other two were INR 523 and INR 534 with one payment in the window.
+
+**Missed cases.** The forest missed the first payment of S09 and S11 bursts. The baseline triggered on the fourth payment in a rolling window, so it missed one or two early events per burst. Its other trigger was an amount above 77,512.5 minor units. The forest score cutoff was 0.58595121 rounded to eight decimals.
+
+**Limits.** Four scripted bursts share the same timing pattern. The methods use different cutoff policies and the false alert rates differ. These findings describe this simulation at those settings. First-alert delays measure event time. Hardware latency and the integrated Streamlit workflow belong to later milestones.

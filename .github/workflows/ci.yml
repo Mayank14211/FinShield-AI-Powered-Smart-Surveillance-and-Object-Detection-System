@@ -12,7 +12,7 @@ jobs:
         run: docker compose build
       - name: Check OCR installation
         run: docker compose run --rm --no-deps probe tesseract --version
-      - name: Run foundation, vision and payment verification tests
+      - name: Run milestone acceptance tests
         run: docker compose run --rm --no-deps probe python -m pytest -q -p no:cacheprovider
       - name: Start local probe
         run: docker compose up -d --wait --wait-timeout 90

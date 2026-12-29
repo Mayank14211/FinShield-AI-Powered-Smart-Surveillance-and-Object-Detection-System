@@ -56,6 +56,17 @@ Live time starts at session creation. Pending confirmations recheck every 100 ms
 
 Closing clears current decisions, cancels queued work and discards late worker results. The worker releases the QR snapshot after decoding. Decision evidence uses IDs and structured fields. The CLI writes a synthetic replay to standard output, and the recorded example contains synthetic evidence only.
 
+## Transaction anomaly detection
+
+The simulation provides `transactions.csv` as a separate chronological stream. The reader checks that every session belongs to one split and all training examples are ordinary. Each session owns a `PaymentWindow` that counts payments in the preceding 30 seconds, including the current event and excluding events exactly 30 seconds old. Events at the same second enter in file order. Duplicate IDs and backward timestamps raise errors before state changes. Release the window at session end to discard the seen IDs.
+
+`Detectors` fits both methods once on the same two columns, amount in INR minor units and recent count. A caller can pass a single new observation to `score([observation])` or replay a batch. The returned assessment includes both decisions, a forest score, the fields exceeding statistical fences, and observed values alongside their training ranges. The count frequency describes how often training payments had that count. It gives context for review without assigning a causal explanation to a tree decision.
+
+- **Isolation Forest** uses scikit-learn 1.7.2 with 200 trees, seed 7103, one job and a 5% training contamination setting. The reported score is the negative of `score_samples`. Values strictly above the fitted threshold trigger a flag. The setting controls the training cutoff. It does not estimate the prevalence of fraud.
+- **Tukey baseline** fits an upper fence of Q3 + 1.5 × (Q3 − Q1) independently on each column. Exceeding either fence triggers one flag. It targets high sales and rapid activity. The forest can also flag low amounts or unusual combinations.
+
+The evaluator scores the same held-out rows with both methods before consulting their labels. It counts every flagged ordinary payment as a false alert. It groups consecutive burst labels within each session into episodes and records the first flagged event per episode. A missed episode has a null delay and contributes to the miss count. The report includes all labeled anomalies and every false alert with its event ID, inputs, score and flags.
+
 ## Planned dashboard connections
 
 ```mermaid
@@ -67,7 +78,7 @@ flowchart TD
   Track --> Verify[Background checkout verification]
   OCR --> Verify
   Records[Synthetic merchant records] --> Verify
-  Records --> Model[Isolation Forest and statistical baseline]
+  Sessions[Synthetic transaction sessions] --> Model[Isolation Forest and statistical baseline]
   Verify --> Display[Timestamped evidence and reason in Streamlit]
   Model --> Display
 ```
