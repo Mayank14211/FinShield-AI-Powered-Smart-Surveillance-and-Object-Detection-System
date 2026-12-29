@@ -2,17 +2,28 @@
 
 FinShield AI is a computer vision and machine learning demonstration for a controlled retail payment counter. The planned dashboard correlates simulated payment screens, nonpayable QR codes and a synthetic merchant ledger to explain potential discrepancies and unusual transactions.
 
-**Milestones 1 and 2 passed.** The Python vision engine accepts still images, recorded video and decoded browser frames. The Streamlit entry point currently runs the camera feasibility probe. [Results and limitations](docs/PROGRESS.md)
+**Milestones 1–3 passed.** The Python engine processes still images, recorded video and browser frames. The payment worker checks demo QR codes and confirmations against a synthetic ledger. The Streamlit entry point currently runs the camera feasibility probe. [Results and limitations](docs/PROGRESS.md)
 
 ![Vision engine outputs on controlled synthetic targets](docs/evidence/m2-views.png)
 
-## Verify the vision engine
+## Replay the payment checks
+
+Build the image and run a deterministic checkout simulation. The command generates sample data in a temporary directory, runs OpenCV QR decoding and Tesseract, and prints the decisions as JSON.
+
+```sh
+docker compose -p finshield-m3 build
+docker compose -p finshield-m3 run --rm --no-deps -T probe python -m finshield.payments.replay
+```
+
+Look for checkout C3 to move from **Awaiting ledger** at second 40 to **Matched** at 45. C4 moves to **Needs review** after ten simulated seconds. A **Potential discrepancy** records the observed and expected values for review. [Recorded decisions](docs/evidence/m3-replay.json) · [Verification workflow](docs/ARCHITECTURE.md)
+
+## Run the acceptance suite
 
 Run the complete acceptance suite in Docker. It includes the pinned model, Tesseract and English language data. No camera permission is needed for this suite.
 
 ```sh
-docker compose -p finshield-m2 build
-docker compose -p finshield-m2 run --rm --no-deps -T probe python -m pytest -q -s -p no:cacheprovider
+docker compose -p finshield-m3 build
+docker compose -p finshield-m3 run --rm --no-deps -T probe python -m pytest -q -s -p no:cacheprovider
 ```
 
 For native Python, follow the environment setup below, put Tesseract 5.3.0 with English data on PATH and run `python -m tools.fetch_yolo`. To regenerate the synthetic inspection sheet, run `python -m tools.inspect_vision build/vision.png`. See the [vision interface](docs/ARCHITECTURE.md) and [model sources](docs/DATASET.md).

@@ -1,0 +1,239 @@
+[
+  {
+    "kind": "printed_qr",
+    "checkout": null,
+    "capture": {
+      "source": "printed.png",
+      "number": 0,
+      "time_s": 0
+    },
+    "outcome": "Matched",
+    "reason": "QR matches the selected target.",
+    "differences": [],
+    "record_ids": [],
+    "checked_at_s": 0
+  },
+  {
+    "kind": "printed_qr",
+    "checkout": null,
+    "capture": {
+      "source": "printed_substitute.png",
+      "number": 0,
+      "time_s": 0
+    },
+    "outcome": "Potential discrepancy",
+    "reason": "Possible QR substitution. Compare the highlighted fields.",
+    "differences": [
+      {
+        "field": "recipient",
+        "expected": "COUNTER-A",
+        "observed": "COUNTER-B",
+        "compared_with": "counter"
+      }
+    ],
+    "record_ids": [],
+    "checked_at_s": 0
+  },
+  {
+    "kind": "checkout_qr",
+    "checkout": "C1",
+    "capture": {
+      "source": "checkout.png",
+      "number": 0,
+      "time_s": 0
+    },
+    "outcome": "Matched",
+    "reason": "QR matches the selected target.",
+    "differences": [],
+    "record_ids": [],
+    "checked_at_s": 0
+  },
+  {
+    "kind": "checkout_qr",
+    "checkout": "C1",
+    "capture": {
+      "source": "checkout_conflict.png",
+      "number": 0,
+      "time_s": 0
+    },
+    "outcome": "Potential discrepancy",
+    "reason": "Possible QR substitution. Compare the highlighted fields.",
+    "differences": [
+      {
+        "field": "amount_minor",
+        "expected": 50000,
+        "observed": 5000,
+        "compared_with": "order"
+      }
+    ],
+    "record_ids": [],
+    "checked_at_s": 0
+  },
+  {
+    "kind": "confirmation",
+    "checkout": "C1",
+    "capture": {
+      "source": "matched.png",
+      "number": 0,
+      "time_s": 0
+    },
+    "outcome": "Matched",
+    "reason": "Completed payment agrees with the order and merchant record.",
+    "differences": [],
+    "record_ids": [
+      "L1"
+    ],
+    "checked_at_s": 0
+  },
+  {
+    "kind": "confirmation",
+    "checkout": "C2",
+    "capture": {
+      "source": "amount_mismatch.png",
+      "number": 0,
+      "time_s": 0
+    },
+    "outcome": "Potential discrepancy",
+    "reason": "Displayed payment conflicts with the merchant record or selected order.",
+    "differences": [
+      {
+        "field": "amount_minor",
+        "expected": 5000,
+        "observed": 50000,
+        "compared_with": "ledger"
+      }
+    ],
+    "record_ids": [
+      "L2"
+    ],
+    "checked_at_s": 20
+  },
+  {
+    "kind": "confirmation",
+    "checkout": "C3",
+    "capture": {
+      "source": "late.png",
+      "number": 0,
+      "time_s": 0
+    },
+    "outcome": "Awaiting ledger",
+    "reason": "Waiting for the merchant record.",
+    "differences": [],
+    "record_ids": [],
+    "checked_at_s": 40
+  },
+  {
+    "kind": "confirmation",
+    "checkout": "C3",
+    "capture": {
+      "source": "late.png",
+      "number": 0,
+      "time_s": 0
+    },
+    "outcome": "Matched",
+    "reason": "Completed payment agrees with the order and merchant record.",
+    "differences": [],
+    "record_ids": [
+      "L3"
+    ],
+    "checked_at_s": 45
+  },
+  {
+    "kind": "confirmation",
+    "checkout": "C4",
+    "capture": {
+      "source": "missing.png",
+      "number": 0,
+      "time_s": 0
+    },
+    "outcome": "Awaiting ledger",
+    "reason": "Waiting for the merchant record.",
+    "differences": [],
+    "record_ids": [],
+    "checked_at_s": 60
+  },
+  {
+    "kind": "confirmation",
+    "checkout": "C4",
+    "capture": {
+      "source": "missing.png",
+      "number": 0,
+      "time_s": 0
+    },
+    "outcome": "Needs review",
+    "reason": "Wait expired without a unique final merchant record.",
+    "differences": [],
+    "record_ids": [],
+    "checked_at_s": 70
+  },
+  {
+    "kind": "confirmation",
+    "checkout": "C5",
+    "capture": {
+      "source": "unreadable.png",
+      "number": 0,
+      "time_s": 0
+    },
+    "outcome": "Needs review",
+    "reason": "Incomplete or unclear payment fields. Capture a clearer frame.",
+    "differences": [],
+    "record_ids": [],
+    "checked_at_s": 80
+  },
+  {
+    "kind": "confirmation",
+    "checkout": "C5",
+    "capture": {
+      "source": "unreadable_retry.png",
+      "number": 0,
+      "time_s": 0
+    },
+    "outcome": "Matched",
+    "reason": "Completed payment agrees with the order and merchant record.",
+    "differences": [],
+    "record_ids": [
+      "L5"
+    ],
+    "checked_at_s": 82
+  },
+  {
+    "kind": "confirmation",
+    "checkout": "C6",
+    "capture": {
+      "source": "ambiguous.png",
+      "number": 0,
+      "time_s": 0
+    },
+    "outcome": "Needs review",
+    "reason": "Multiple merchant records share this reference.",
+    "differences": [],
+    "record_ids": [
+      "L6",
+      "L-duplicate"
+    ],
+    "checked_at_s": 100
+  },
+  {
+    "kind": "confirmation",
+    "checkout": "C7",
+    "capture": {
+      "source": "status_conflict.png",
+      "number": 0,
+      "time_s": 0
+    },
+    "outcome": "Potential discrepancy",
+    "reason": "Displayed payment conflicts with the merchant record or selected order.",
+    "differences": [
+      {
+        "field": "status",
+        "expected": "declined",
+        "observed": "completed",
+        "compared_with": "ledger"
+      }
+    ],
+    "record_ids": [
+      "L7"
+    ],
+    "checked_at_s": 120
+  }
+]

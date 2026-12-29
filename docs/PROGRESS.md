@@ -36,4 +36,19 @@ On the same laptop, the final Docker run passed **22 tests in 6.82 seconds** usi
 
 **Limitations and corrections.** YOLO missed a preliminary stylized bottle drawing. The two-class check uses a clock and stop sign and covers a short, unobstructed trajectory. Optical flow has outliers near textureless edges. The first motion run flagged 172 pixels in a stationary region due to MJPEG artifacts. A 3 × 3 opening suppressed that noise. The container initially denied model access to the service user. The build now grants read access and the checksum test fails closed for changed models.
 
-**Next gate.** Milestone 3 covers financial verification. The Streamlit page still serves the camera feasibility check. Dashboard integration and full workload measurements are scheduled for milestones 5 and 6.
+## Milestone 3 — passed
+
+The payment engine builds on vision checkpoint `9a86b2f`. On the same Windows laptop, the Linux Docker image passed **53 tests in 13.50 seconds** with no skips. This includes all 31 new payment tests. Native Windows passed 30 payment tests in 10.67 seconds and skipped the replay that requires Tesseract. Docker ran the real OCR replay.
+
+The [recorded replay](evidence/m3-replay.json) contains 14 state changes from four generated QR images and eight simulated confirmations. Times are seconds in the scripted scenario. The demonstration uses a configurable ten-second wait, chosen to cover the five-second delayed record.
+
+| Scenario | Observed result |
+| --- | --- |
+| Printed sign | The registered recipient matched. The substituted sign reported COUNTER-B in place of COUNTER-A. |
+| Checkout QR | The expected code matched. The conflicting code showed INR 50.00 against the order's INR 500.00. |
+| Payment confirmation | One confirmation matched. The discrepancy showed INR 500.00 against INR 50.00 recorded. A displayed completion also conflicted with a declined record. |
+| Record timing | C3 waited at second 40 and matched at 45. C4 waited at 60 and moved to review at 70. |
+| Evidence quality | C5 went to review at 80 and matched on recapture at 82. C6 stayed unresolved with two record IDs for the same reference. |
+| Worker behavior | Verified automatic rechecking without new frames, stale-frame rejection, repeated alert suppression, bounded backlog and cancellation of queued work on shutdown. |
+
+The demo uses one in-memory ledger per replay and retains only the latest decision for each target in its session. Tests use generated assets. The camera page still serves the feasibility check. Milestone 4 covers anomaly detection, followed by dashboard integration in Milestone 5.

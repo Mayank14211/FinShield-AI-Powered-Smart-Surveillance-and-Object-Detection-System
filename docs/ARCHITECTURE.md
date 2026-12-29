@@ -28,7 +28,35 @@ The still decoder, local video iterator and browser JPEG adapter all produce a `
 
 The probe uses the shared camera decoder for its grayscale response. The full engine is exercised by the acceptance suite and inspection tool. Future UI callers must discard results for superseded requests and release completed futures after review.
 
-## Planned checkout workflow
+## Payment verification implemented
+
+The ledger reads synthetic orders and timed merchant events from separate CSV files. Amounts are integer INR minor units. The caller supplies the registered counter and selected order independently of the media. A printed QR must contain the demonstration marker and recipient. A checkout QR also needs the expected reference and amount. Unknown formats, ambiguous images and wrong QR types require review.
+
+The confirmation path accepts parsed OCR fields with a source ID, frame number and capture time. It drops raw text at submission. A unique final merchant record must agree with the displayed evidence and selected order for a completed match. The decision includes the frame identity, simulation time, relevant record IDs and field-level differences. Each difference identifies the comparison source and both values.
+
+```mermaid
+flowchart TD
+  Read[Selected confirmation] --> Check{Readable fields?}
+  Check -->|No| Review[Needs review]
+  Check -->|Yes| Lookup{Visible merchant records}
+  Lookup -->|Multiple| Review
+  Lookup -->|Absent or pending| Wait[Awaiting ledger]
+  Wait -->|Automatic recheck| Lookup
+  Wait -->|Timeout| Review
+  Lookup -->|Unique final record| Compare{Compare sale and display}
+  Compare -->|Completed and consistent| Match[Matched]
+  Compare -->|Conflicting fields| Flag[Potential discrepancy]
+  Compare -->|Unresolved status| Review
+  Review -->|Clearer capture| Read
+```
+
+One serial worker per session accepts one running task and two queued tasks. Callers poll futures for changes and read `snapshot()` for the latest decisions or `alerts()` for active discrepancies. Repeated equivalent frames refresh the evidence without emitting duplicate changes. Reuse a source ID only for increasing frame numbers. Use a fresh verification session for a new replay.
+
+Live time starts at session creation. Pending confirmations recheck every 100 ms while idle and before each new job. In replay mode, `advance(seconds)` updates pending results using the scripted clock. The default waiting period is ten seconds. A row visible at the deadline qualifies. A later row requires recapture. A retry of the same terms while pending preserves the original deadline.
+
+Closing clears current decisions, cancels queued work and discards late worker results. The worker releases the QR snapshot after decoding. Decision evidence uses IDs and structured fields. The CLI writes a synthetic replay to standard output, and the recorded example contains synthetic evidence only.
+
+## Planned dashboard connections
 
 ```mermaid
 flowchart TD

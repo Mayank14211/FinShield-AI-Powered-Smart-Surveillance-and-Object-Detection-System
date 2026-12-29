@@ -2,7 +2,7 @@
 
 Each gate requires recorded evidence in [Progress](PROGRESS.md). An unsuccessful check keeps the milestone open.
 
-Milestones 1 and 2 have passed. The presenter verified the physical webcam trial. Docker ran all vision checks with the pinned model and OCR toolchain. Milestone 3 is the next gate.
+Milestones 1–3 have passed. The presenter verified the physical webcam trial. Docker ran the foundation, vision and payment checks with pinned YOLO and Tesseract dependencies. Milestone 4 will compare transaction anomaly detectors.
 
 | Gate | Deliverable | Acceptance evidence |
 | --- | --- | --- |
